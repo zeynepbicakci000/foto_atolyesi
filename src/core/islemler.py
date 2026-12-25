@@ -1,6 +1,6 @@
 import numpy as np
 from PIL import Image
-
+from PIL import Image, ImageFilter
 
 def yukle(yol):
     return np.array(Image.open(yol).convert("RGB"))
@@ -53,3 +53,22 @@ def dondur(d):
 def aynala(d):
     """Sağ-sol ters çevir."""
     return np.fliplr(d).copy()
+
+
+def bulanik(d, yaricap=3):
+    """Her piksel komşularının ortalamasına yaklaşır."""
+    im = Image.fromarray(d).filter(ImageFilter.GaussianBlur(yaricap))
+    return np.array(im)
+
+
+def kenar(d):
+    """Komşu pikseller arasındaki ani değişimleri bul."""
+    im = Image.fromarray(d).convert("L").filter(ImageFilter.FIND_EDGES)
+    k = np.array(im)
+    return np.stack([k, k, k], axis=2)
+
+
+def keskinlestir(d):
+    """Komşu farklarını artır: ayrıntılar netleşir."""
+    im = Image.fromarray(d).filter(ImageFilter.SHARPEN)
+    return np.array(im)
