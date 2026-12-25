@@ -2,6 +2,7 @@ import numpy as np
 from PIL import Image
 from PIL import Image, ImageFilter
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from collections import deque
 
 def yukle(yol):
     return np.array(Image.open(yol).convert("RGB"))
@@ -119,3 +120,21 @@ def histogram(d):
     g = gri(d)[:, :, 0]
     sayilar, _ = np.histogram(g, bins=256, range=(0, 256))
     return sayilar
+
+
+def boya(d, x, y, renk=(255, 0, 80), tolerans=30):
+    h, w = d.shape[0], d.shape[1]
+    sonuc = d.copy()
+    hedef = d[y, x].astype(int)            # tıklanan renk
+    ziyaret = np.zeros((h, w), dtype=bool)
+    ziyaret[y, x] = True
+    kuyruk = deque([(x, y)])
+    while kuyruk:
+        cx, cy = kuyruk.popleft()          # sıradaki piksel
+        sonuc[cy, cx] = renk
+        for nx, ny in ((cx+1, cy), (cx-1, cy), (cx, cy+1), (cx, cy-1)):
+            if 0 <= nx < w and 0 <= ny < h and not ziyaret[ny, nx]:
+                if np.abs(d[ny, nx].astype(int) - hedef).max() <= tolerans:
+                    ziyaret[ny, nx] = True
+                    kuyruk.append((nx, ny))
+    return sonuc
