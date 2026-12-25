@@ -43,3 +43,13 @@ def sepya(d):
     yb = 0.272 * r + 0.534 * g + 0.131 * b
     out = np.stack([yr, yg, yb], axis=2)
     return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def dondur(d):
+    """90 derece saat yönünde döndür."""
+    return np.rot90(d, k=-1).copy()
+
+
+def aynala(d):
+    """Sağ-sol ters çevir."""
+    return np.fliplr(d).copy()
