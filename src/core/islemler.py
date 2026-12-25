@@ -8,3 +8,10 @@ def yukle(yol):
 
 def kaydet(d, yol):
     Image.fromarray(d.astype(np.uint8)).save(yol)
+    
+
+def gri(d):
+    """Ağırlıklı ortalama: göz yeşili en çok, maviyi en az görür."""
+    g = 0.299 * d[:, :, 0] + 0.587 * d[:, :, 1] + 0.114 * d[:, :, 2]
+    g = g.astype(np.uint8)
+    return np.stack([g, g, g], axis=2)  
