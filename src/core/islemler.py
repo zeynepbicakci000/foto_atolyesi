@@ -112,3 +112,10 @@ def sobel(d):
     k = np.hypot(kaydir(g, sx), kaydir(g, sy))
     k = np.clip(k, 0, 255).astype(np.uint8)
     return np.stack([k, k, k], axis=2)
+
+
+def histogram(d):
+    """0-255 arasındaki her parlaklıktan kaç piksel var?"""
+    g = gri(d)[:, :, 0]
+    sayilar, _ = np.histogram(g, bins=256, range=(0, 256))
+    return sayilar
