@@ -96,3 +96,19 @@ def damga(d, metin="© Foto Filtre"):
     ciz.text((x - sol, y - ust), metin, fill=(255, 255, 255, 235), font=font)
 
     return np.array(Image.alpha_composite(im, katman).convert("RGB"))
+
+
+def kaydir(g, cekirdek):
+    """3x3 çekirdeği kayan pencereyle gezdir (döngüsüz, hızlı)."""
+    dolgulu = np.pad(g.astype(float), 1, mode="edge")
+    pencereler = np.lib.stride_tricks.sliding_window_view(dolgulu, (3, 3))
+    return (pencereler * cekirdek).sum(axis=(2, 3))
+
+
+def sobel(d):
+    g = gri(d)[:, :, 0]
+    sx = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]])
+    sy = sx.T
+    k = np.hypot(kaydir(g, sx), kaydir(g, sy))
+    k = np.clip(k, 0, 255).astype(np.uint8)
+    return np.stack([k, k, k], axis=2)
