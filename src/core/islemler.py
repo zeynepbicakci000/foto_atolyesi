@@ -1,6 +1,7 @@
 import numpy as np
 from PIL import Image
 from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 def yukle(yol):
     return np.array(Image.open(yol).convert("RGB"))
@@ -72,3 +73,26 @@ def keskinlestir(d):
     """Komşu farklarını artır: ayrıntılar netleşir."""
     im = Image.fromarray(d).filter(ImageFilter.SHARPEN)
     return np.array(im)
+
+
+def damga(d, metin="© Foto Filtre"):
+    """Sağ alt köşeye yarı saydam yazı bas."""
+    im = Image.fromarray(d).convert("RGBA")
+    h, w = d.shape[0], d.shape[1]
+    punto = max(14, w // 16)          # yazı boyu resme göre
+    try:
+        font = ImageFont.truetype("arialbd.ttf", punto)
+    except OSError:
+        font = ImageFont.load_default()
+
+    katman = Image.new("RGBA", im.size, (0, 0, 0, 0))   # tamamen şeffaf
+    ciz = ImageDraw.Draw(katman)
+    sol, ust, sag, alt = ciz.textbbox((0, 0), metin, font=font)
+    tw, th = sag - sol, alt - ust     # yazının genişliği, yüksekliği
+    pay = punto // 3
+    x, y = w - tw - 2 * pay - 6, h - th - 2 * pay - 6
+    ciz.rectangle([x - pay, y - pay, x + tw + pay, y + th + pay],
+                  fill=(0, 0, 0, 110))
+    ciz.text((x - sol, y - ust), metin, fill=(255, 255, 255, 235), font=font)
+
+    return np.array(Image.alpha_composite(im, katman).convert("RGB"))
